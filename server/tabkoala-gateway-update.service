@@ -1,0 +1,8 @@
+# Started by tabkoala-gateway.path. It runs as root and does only this, with no input.
+[Unit]
+Description=TabKoala Cloud gateway, restart with a new program
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl restart tabkoala-gateway.service

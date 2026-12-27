@@ -1,0 +1,23 @@
+version: "2"
+linters:
+  enable:
+    - errcheck
+    - gocyclo
+    - nolintlint
+    - revive
+  settings:
+    gocyclo:
+      min-complexity: 20
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+  # The presets would hide what revive says about comments.
+  exclusions:
+    presets: []
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

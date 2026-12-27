@@ -1,0 +1,52 @@
+# Starts virtual machines from /data/tabkoala-cloud/%i.squashfs. It has no network, and neither do the machines.
+[Unit]
+Description=TabKoala Cloud launcher (%i)
+StartLimitIntervalSec=0
+
+[Service]
+Restart=always
+RestartSec=5
+ExecStart=/opt/tabkoala-cloud/tabkoala-cloud launcher
+Environment=LAUNCHER=/run/tabkoala-%i/launcher.sock JAIL=/run/tabkoala-%i/jail
+Environment=BIN=/opt/tabkoala-cloud DISK=/data/tabkoala-cloud/%i.squashfs
+Environment=MACHINES=18 MEMORY_MIB=2048 CPUS=2 OPEN_SECONDS=20
+Slice=tabkoala.slice
+
+# Root, because the jailer needs it. Each machine gets a user id of its own. The group may connect to the socket.
+Group=tabkoala-cloud
+RuntimeDirectory=tabkoala-%i tabkoala-%i/jail
+RuntimeDirectoryMode=0750
+
+PrivateNetwork=yes
+IPAddressDeny=any
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+NoNewPrivileges=yes
+RestrictNamespaces=mnt
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_CHROOT CAP_SETUID CAP_SETGID CAP_MKNOD CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER CAP_KILL CAP_SYS_RESOURCE
+DevicePolicy=closed
+DeviceAllow=/dev/kvm rwm
+# The jailer makes these too, if the host has them. No machine uses them.
+DeviceAllow=/dev/net/tun m
+DeviceAllow=/dev/userfaultfd m
+
+# A dump would write a session's memory to the disk.
+LimitCORE=0
+# When memory runs out, lose one machine and not all of them, and never another service.
+OOMPolicy=continue
+OOMScoreAdjust=800
+KillMode=control-group
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+# The limits for everything of TabKoala Cloud together. Set them so that the rest of the host keeps what it needs.
+# The memory must be more than MACHINES times MEMORY_MIB, or a full host kills somebody's session.
+[Unit]
+Description=TabKoala Cloud
+
+[Slice]
+CPUQuota=600%
+CPUWeight=50
+IOWeight=50
+MemoryMax=40G
+MemorySwapMax=0
+TasksMax=4000

@@ -1,0 +1,74 @@
+# Run with prek 0.6.2: prek run --all-files. Install the hooks with: prek install
+minimum_pre_commit_version: "3.2.0"
+default_install_hook_types: [pre-commit]
+exclude: ^(go\.sum|LICENSE|test/package-lock\.json)$
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: check-json
+      - id: check-yaml
+      - id: check-added-large-files
+      - id: check-executables-have-shebangs
+      - id: detect-private-key
+  - repo: https://github.com/crate-ci/typos
+    rev: v1.53.0
+    hooks:
+      - id: typos
+        args: []
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+  - repo: https://github.com/biomejs/pre-commit
+    rev: v2.6.12
+    hooks:
+      - id: biome-check
+        args: [--error-on-warnings]
+        additional_dependencies: ["@biomejs/biome@2.6.12"]
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: v3.15.0-1
+    hooks:
+      - id: shfmt
+        args: [-w, -i, "2"]
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.12.0.1
+    hooks:
+      - id: shellcheck
+        args: [-x] # Follows the files that the scripts read.
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+  - repo: local
+    hooks:
+      # The host is Linux, so both tools look at the Linux build, also on a Mac.
+      - id: golangci-lint
+        name: golangci-lint, with gofmt
+        language: golang
+        additional_dependencies: [github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0]
+        entry: sh -c 'GOOS=linux golangci-lint fmt --diff && GOOS=linux golangci-lint run'
+        pass_filenames: false
+        files: \.go$|^go\.(mod|sum)$
+      - id: govulncheck
+        name: govulncheck
+        language: golang
+        additional_dependencies: [golang.org/x/vuln/cmd/govulncheck@v1.11.0]
+        entry: sh -c 'GOOS=linux govulncheck ./...'
+        pass_filenames: false
+        files: \.go$|^go\.(mod|sum)$
+      - id: deadcode
+        name: deadcode
+        language: golang
+        additional_dependencies: [golang.org/x/tools/cmd/deadcode@v0.51.0]
+        # deadcode exits with 0 when it finds something, so any output fails the hook.
+        entry: sh -c 'out=$(GOOS=linux deadcode -test ./...) && [ -z "$out" ] || { echo "$out"; exit 1; }'
+        pass_filenames: false
+        files: \.go$|^go\.(mod|sum)$

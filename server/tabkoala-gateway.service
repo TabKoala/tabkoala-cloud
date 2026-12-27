@@ -1,0 +1,44 @@
+# The gateway. The account that installed it can replace its program without root, so it gets nothing but its own user.
+[Unit]
+Description=TabKoala Cloud gateway
+After=network-online.target tabkoala-launcher@browser.service
+Wants=network-online.target tabkoala-launcher@browser.service
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/data/tabkoala-cloud/gateway/tabkoala-cloud gateway
+# Written by install.sh: the secret that the server and this host share, SYNC_URL, CHECK_URL and PUBLIC_IP.
+EnvironmentFile=/etc/tabkoala/gateway.env
+Environment=LISTEN=127.0.0.1:8790 LAUNCHER=/run/tabkoala-browser/launcher.sock MACHINES=18
+User=tabkoala-cloud
+Group=tabkoala-cloud
+Slice=tabkoala.slice
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+# Netlink: the gateway lists the addresses of this machine, and refuses a proxy at one of them.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+InaccessiblePaths=/etc/tabkoala
+# A second wall behind the address check of the proxy. Localhost stays open: the server reaches us there.
+IPAddressAllow=localhost
+IPAddressDeny=10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 link-local multicast fc00::/7
+LimitCORE=0
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

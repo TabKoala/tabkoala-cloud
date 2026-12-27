@@ -1,0 +1,10 @@
+# Restarts the gateway when its program is replaced.
+[Unit]
+Description=TabKoala Cloud gateway, watch for a new program
+
+[Path]
+PathChanged=/data/tabkoala-cloud/gateway/tabkoala-cloud
+Unit=tabkoala-gateway-update.service
+
+[Install]
+WantedBy=multi-user.target
